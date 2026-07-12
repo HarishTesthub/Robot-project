@@ -1,0 +1,29 @@
+pipeline {
+  agent any
+  environment {
+    SERVICE = 'order'
+    IMAGE = "${env.DOCKER_REGISTRY ?: 'ghcr.io/your-org'}/${SERVICE}:${env.BUILD_NUMBER}"
+  }
+  stages {
+    stage('Build') {
+      steps {
+        sh "docker build -t ${IMAGE} ./order"
+      }
+    }
+    stage('Push') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+          sh '''
+            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin ${DOCKER_REGISTRY:-ghcr.io/your-org}
+            docker push ${IMAGE}
+          '''
+        }
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh "kubectl set image deployment/${SERVICE} ${SERVICE}=${IMAGE} -n four-microservice-app"
+      }
+    }
+  }
+}

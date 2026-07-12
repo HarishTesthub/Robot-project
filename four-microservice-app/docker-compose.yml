@@ -1,0 +1,25 @@
+version: "3.9"
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth
+      - user
+      - order
+
+  auth:
+    build: ./auth
+    ports:
+      - "8001:8001"
+
+  user:
+    build: ./user
+    ports:
+      - "8002:8002"
+
+  order:
+    build: ./order
+    ports:
+      - "8003:8003"

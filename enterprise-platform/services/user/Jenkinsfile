@@ -1,0 +1,15 @@
+pipeline {
+  agent any
+  stages {
+    stage('Build') {
+      steps {
+        sh 'docker build -t user:latest ./services/user'
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh 'kubectl apply -f services/user/deployment.yaml'
+      }
+    }
+  }
+}

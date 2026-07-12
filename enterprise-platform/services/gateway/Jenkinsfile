@@ -1,0 +1,16 @@
+pipeline {
+  agent any
+  stages {
+    stage('Build') {
+      steps {
+        sh 'docker build -t gateway:latest ./services/gateway'
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh 'kubectl apply -f platform/namespace.yaml'
+        sh 'kubectl apply -f services/gateway/deployment.yaml'
+      }
+    }
+  }
+}

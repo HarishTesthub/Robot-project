@@ -1,0 +1,15 @@
+pipeline {
+  agent any
+  stages {
+    stage('Build') {
+      steps {
+        sh 'docker build -t auth:latest ./services/auth'
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh 'kubectl apply -f services/auth/deployment.yaml'
+      }
+    }
+  }
+}
